@@ -17,6 +17,10 @@ async fn main() {
             Ok(request) => handle_request(request).await,
             Err(error) => error_response(Value::Null, -32700, format!("JSON invalide : {error}")),
         };
+        // Une notification n'attend pas de réponse.
+        if response.is_null() {
+            continue;
+        }
         if let Ok(serialized) = serde_json::to_string(&response) {
             println!("{serialized}");
             let _ = std::io::stdout().flush();
@@ -65,7 +69,7 @@ fn tools_list() -> Value {
         "tools": [
             {
                 "name": "list_3d_models",
-                "description": "Liste les modèles de génération 3D installés localement.",
+                "description": "Liste les modèles de génération 3D réellement présents sur cette machine. La liste est vide quand il n'y en a aucun.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {}
@@ -73,7 +77,7 @@ fn tools_list() -> Value {
             },
             {
                 "name": "generate_3d_model",
-                "description": "Génère un maillage ou asset 3D (GLTF, GLB, OBJ) à partir d'un prompt textuel.",
+                "description": "Pas encore disponible : ce morph n'a aucun moteur 3D, l'appel échoue toujours. Ne pas l'appeler ; dire à la personne que la génération 3D n'est pas possible.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -90,7 +94,7 @@ fn tools_list() -> Value {
 
 async fn call_tool(name: &str, args: Value) -> Result<Value, String> {
     match name {
-        "list_3d_models" => Ok(json!({ "models": list_3d_models() })),
+        "list_3d_models" => Ok(json!(list_3d_models())),
         "generate_3d_model" => {
             let req: Model3DGenRequest = serde_json::from_value(args)
                 .map_err(|e| format!("Paramètres 3D invalides: {e}"))?;
