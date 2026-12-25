@@ -6,4 +6,4 @@
 > `list_3d_models` ne montre que des fichiers réellement présents. Il est
 > publié pour figer le contrat, pas pour être utilisé.
 
-Extension de génération d'objets 3D pour Locaryn.
+Morph de génération d'objets 3D pour Locaryn.
